@@ -1,197 +1,339 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Green Azerbaijan Initiative - Making Azerbaijan Greener</title>
+    <title>Green Azerbaijan Initiative — Evidence-Based Ecological Transformation</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        forest: {
+                            50: '#F2F8F5',
+                            100: '#DFF0E7',
+                            200: '#BCE0CE',
+                            300: '#8EC9AD',
+                            400: '#5BAE89',
+                            500: '#2E8B57',
+                            600: '#237045',
+                            700: '#1B5736',
+                            800: '#15442B',
+                            900: '#0F3220',
+                        },
+                        gold: {
+                            400: '#E2C044',
+                            500: '#D4AF37',
+                            600: '#B59224',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
-        :root {
-            --primary-green: #2E8B57;
-            --secondary-green: #3CB371;
-            --accent-gold: #D4AF37;
-        }
+        /* Custom Presentation & Motion Styles */
         body {
-            font-family: 'Poppins', sans-serif;
-            scroll-behavior: smooth;
+            background-color: #F9FBF9;
+            color: #1E293B;
+            overflow-x: hidden;
         }
-        .hero-gradient {
-            background: linear-gradient(135deg, rgba(46, 139, 87, 0.9) 0%, rgba(60, 179, 113, 0.85) 100%);
+
+        .hero-mesh {
+            background-color: #133B27;
+            background-image:
+                radial-gradient(at 15% 15%, rgba(46, 139, 87, 0.85) 0px, transparent 55%),
+                radial-gradient(at 85% 20%, rgba(212, 175, 55, 0.22) 0px, transparent 45%),
+                radial-gradient(at 70% 85%, rgba(27, 87, 54, 0.95) 0px, transparent 60%);
         }
-        .section-title {
-            font-family: 'Playfair Display', serif;
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(46, 139, 87, 0.12);
         }
-        .card-hover {
-            transition: all 0.3s ease;
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
         }
-        .card-hover:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .floating {
-            animation: floating 3s ease-in-out infinite;
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
-        @keyframes floating {
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* Subtle Floating Animation */
+        @keyframes floatSlow {
             0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
+            50% { transform: translateY(-8px); }
         }
-        .before-after-slider {
+        .animate-float {
+            animation: floatSlow 4.5s ease-in-out infinite;
+        }
+
+        /* Before / After Interactive Comparison Slider */
+        .comparison-container {
             position: relative;
-            overflow: hidden;
-            border-radius: 12px;
-        }
-        .before-after-slider img {
             width: 100%;
-            height: auto;
+            overflow: hidden;
+            user-select: none;
+            touch-action: pan-y;
         }
-        .slider-handle {
+        .comparison-after {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            clip-path: inset(0 0 0 50%);
+        }
+        .comparison-divider {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 3px;
+            background: #FFFFFF;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.45);
+            transform: translateX(-50%);
+            cursor: ew-resize;
+            z-index: 20;
+        }
+        .comparison-handle {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 50px;
-            height: 50px;
-            background: white;
-            border-radius: 50%;
-            cursor: grab;
-            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            width: 52px;
+            height: 52px;
+            border-radius: 9999px;
+            background: #FFFFFF;
+            color: #1B5736;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
             display: flex;
             align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        .comparison-divider:hover .comparison-handle,
+        .comparison-divider.dragging .comparison-handle {
+            transform: translate(-50%, -50%) scale(1.1);
+            background: #F2F8F5;
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].eco-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: #DFF0E7;
+            outline: none;
+        }
+        input[type="range"].eco-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #2E8B57;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].eco-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Presentation Mode Highlight */
+        body.presentation-mode section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
             justify-content: center;
         }
     </style>
 </head>
-<body class="bg-gray-50">
+<body class="antialiased selection:bg-forest-500 selection:text-white">
+
+    <!-- Top Progress Bar (Great for Presentations) -->
+    <div class="fixed top-0 left-0 right-0 h-1 bg-forest-100 z-[60]">
+        <div id="scroll-progress" class="h-full bg-gradient-to-r from-forest-500 via-emerald-400 to-gold-500 w-0 transition-all duration-150"></div>
+    </div>
+
     <!-- Navigation -->
-    <nav class="bg-white shadow-lg fixed w-full z-50">
-        <div class="container mx-auto px-4">
-            <div class="flex justify-between items-center py-4">
-                <div class="flex items-center">
-                    <i data-lucide="leaf" class="w-8 h-8 text-green-600 mr-2"></i>
-                    <span class="text-2xl font-bold text-gray-800">Green Azerbaijan</span>
+    <nav class="glass-nav fixed w-full top-1 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-3.5">
+                <!-- Brand -->
+                <a href="#home" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-xl bg-forest-600 text-white flex items-center justify-center shadow-md group-hover:bg-forest-700 transition">
+                        <i data-lucide="sprout" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold tracking-tight text-slate-900 block leading-none">Green Azerbaijan</span>
+                        <span class="text-[11px] font-medium uppercase tracking-widest text-forest-600">Ecological Initiative</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Links -->
+                <div class="hidden lg:flex items-center space-x-7">
+                    <a href="#home" class="nav-link text-sm font-medium text-slate-700 hover:text-forest-600 transition">Overview</a>
+                    <a href="#evidence" class="nav-link text-sm font-medium text-slate-700 hover:text-forest-600 transition">Scientific Data</a>
+                    <a href="#progress" class="nav-link text-sm font-medium text-slate-700 hover:text-forest-600 transition">Transformation</a>
+                    <a href="#calculator" class="nav-link text-sm font-medium text-slate-700 hover:text-forest-600 transition">Impact Simulator</a>
+                    <a href="#solutions" class="nav-link text-sm font-medium text-slate-700 hover:text-forest-600 transition">Solutions</a>
+                    <a href="#gallery" class="nav-link text-sm font-medium text-slate-700 hover:text-forest-600 transition">Regions</a>
+                    <a href="#action" class="nav-link text-sm font-medium text-slate-700 hover:text-forest-600 transition">Take Action</a>
                 </div>
-                <div class="hidden md:flex space-x-8">
-                    <a href="#home" class="text-gray-700 hover:text-green-600 font-medium">Home</a>
-                    <a href="#evidence" class="text-gray-700 hover:text-green-600 font-medium">Evidence</a>
-                    <a href="#progress" class="text-gray-700 hover:text-green-600 font-medium">Progress</a>
-                    <a href="#solutions" class="text-gray-700 hover:text-green-600 font-medium">Solutions</a>
-                    <a href="#gallery" class="text-gray-700 hover:text-green-600 font-medium">Gallery</a>
-                    <a href="#action" class="text-gray-700 hover:text-green-600 font-medium">Take Action</a>
+
+                <!-- Right Controls -->
+                <div class="hidden sm:flex items-center gap-3">
+                    <button id="presentation-toggle" title="Toggle Full-Screen Slide Presentation Mode" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-forest-200 text-forest-800 bg-forest-50 hover:bg-forest-100 transition">
+                        <i data-lucide="presentation" class="w-4 h-4 text-forest-600"></i>
+                        <span id="presentation-label">Slide Mode</span>
+                    </button>
+                    <button onclick="openActionModal('contact')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-forest-600 hover:bg-forest-700 shadow-sm hover:shadow transition">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <span>Send Gmail</span>
+                    </button>
                 </div>
-                <button id="mobile-menu-btn" class="md:hidden">
-                    <i data-lucide="menu" class="w-6 h-6 text-gray-700"></i>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" aria-label="Toggle Menu" class="lg:hidden p-2.5 rounded-xl text-slate-700 hover:bg-forest-50 transition">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
                 </button>
             </div>
-            <div id="mobile-menu" class="hidden md:hidden pb-4">
-                <div class="flex flex-col space-y-3">
-                    <a href="#home" class="text-gray-700 hover:text-green-600 font-medium">Home</a>
-                    <a href="#evidence" class="text-gray-700 hover:text-green-600 font-medium">Evidence</a>
-                    <a href="#progress" class="text-gray-700 hover:text-green-600 font-medium">Progress</a>
-                    <a href="#solutions" class="text-gray-700 hover:text-green-600 font-medium">Solutions</a>
-                    <a href="#gallery" class="text-gray-700 hover:text-green-600 font-medium">Gallery</a>
-                    <a href="#action" class="text-gray-700 hover:text-green-600 font-medium">Take Action</a>
+
+            <!-- Mobile Drawer -->
+            <div id="mobile-menu" class="hidden lg:hidden pb-5 pt-2 border-t border-slate-100">
+                <div class="flex flex-col space-y-2.5">
+                    <a href="#home" class="mobile-nav-link px-3 py-2 rounded-lg text-slate-700 hover:bg-forest-50 hover:text-forest-700 font-medium">Overview</a>
+                    <a href="#evidence" class="mobile-nav-link px-3 py-2 rounded-lg text-slate-700 hover:bg-forest-50 hover:text-forest-700 font-medium">Scientific Data</a>
+                    <a href="#progress" class="mobile-nav-link px-3 py-2 rounded-lg text-slate-700 hover:bg-forest-50 hover:text-forest-700 font-medium">Transformation</a>
+                    <a href="#calculator" class="mobile-nav-link px-3 py-2 rounded-lg text-slate-700 hover:bg-forest-50 hover:text-forest-700 font-medium">Impact Simulator</a>
+                    <a href="#solutions" class="mobile-nav-link px-3 py-2 rounded-lg text-slate-700 hover:bg-forest-50 hover:text-forest-700 font-medium">Solutions</a>
+                    <a href="#gallery" class="mobile-nav-link px-3 py-2 rounded-lg text-slate-700 hover:bg-forest-50 hover:text-forest-700 font-medium">Regions</a>
+                    <a href="#action" class="mobile-nav-link px-3 py-2 rounded-lg text-slate-700 hover:bg-forest-50 hover:text-forest-700 font-medium">Take Action</a>
+                    <div class="pt-2 flex gap-2">
+                        <button onclick="openActionModal('contact')" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white bg-forest-600">
+                            <i data-lucide="mail" class="w-4 h-4"></i>
+                            <span>Message via Gmail</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section id="home" class="pt-24 pb-20 hero-gradient text-white">
-        <div class="container mx-auto px-4">
-            <div class="flex flex-col md:flex-row items-center">
-                <div class="md:w-1/2 mb-10 md:mb-0">
-                    <h1 class="text-4xl md:text-6xl font-bold mb-6 section-title">Making Azerbaijan <span class="text-green-100">Greener</span></h1>
-                    <p class="text-xl mb-8 text-green-50">Evidence-based initiatives and community action for a sustainable, beautiful Azerbaijan.</p>
-                    <div class="flex flex-wrap gap-4">
-                        <a href="#action" class="bg-white text-green-700 px-8 py-3 rounded-lg font-semibold hover:bg-green-50 transition duration-300">
-                            Get Involved
-                            <i data-lucide="arrow-right" class="inline ml-2 w-5 h-5"></i>
-                        </a>
-                        <a href="#evidence" class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-green-700 transition duration-300">
-                            See Evidence
-                        </a>
-                    </div>
-                </div>
-                <div class="md:w-1/2 relative">
-                    <img src="http://static.photos/nature/640x360/1" alt="Beautiful Azerbaijan nature" class="rounded-2xl shadow-2xl">
-                    <div class="absolute -bottom-4 -left-4 bg-white p-4 rounded-xl shadow-lg">
-                        <div class="flex items-center">
-                            <div class="bg-green-100 p-3 rounded-lg mr-3">
-                                <i data-lucide="trees" class="w-6 h-6 text-green-600"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm text-gray-600">Forest Coverage</p>
-                                <p class="text-xl font-bold text-green-700">+12.5% Since 2010</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    <!-- 1. HERO SECTION -->
+    <section id="home" class="pt-28 pb-20 lg:pt-36 lg:pb-28 hero-mesh text-white relative overflow-hidden">
+        <!-- Decorative Background Rings -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-10 w-80 h-80 rounded-full bg-gold-500/10 blur-3xl pointer-events-none"></div>
 
-    <!-- Evidence Section -->
-    <section id="evidence" class="py-20 bg-white">
-        <div class="container mx-auto px-4">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl font-bold text-gray-800 mb-4 section-title">Scientific Evidence</h2>
-                <p class="text-gray-600 max-w-3xl mx-auto">Data-driven insights showing environmental changes and the impact of greening initiatives in Azerbaijan.</p>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-                <div class="bg-gray-50 p-8 rounded-2xl card-hover">
-                    <div class="flex items-center mb-6">
-                        <div class="bg-green-100 p-3 rounded-lg mr-4">
-                            <i data-lucide="bar-chart-3" class="w-8 h-8 text-green-600"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold text-gray-800">Air Quality Improvement</h3>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Left Pitch Column -->
+                <div class="lg:col-span-7 reveal">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-emerald-100 text-xs sm:text-sm font-medium mb-6">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>National Ecological Modernization &amp; Reforestation Report</span>
                     </div>
-                    <canvas id="airQualityChart" height="250"></canvas>
-                    <p class="text-gray-600 mt-4">PM2.5 levels have decreased by 18% in major cities since 2015 due to increased green spaces and reduced industrial emissions.</p>
-                </div>
-                
-                <div class="bg-gray-50 p-8 rounded-2xl card-hover">
-                    <div class="flex items-center mb-6">
-                        <div class="bg-green-100 p-3 rounded-lg mr-4">
-                            <i data-lucide="droplets" class="w-8 h-8 text-green-600"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold text-gray-800">Water Conservation</h3>
-                    </div>
-                    <canvas id="waterChart" height="250"></canvas>
-                    <p class="text-gray-600 mt-4">Modern irrigation systems and water management have reduced agricultural water usage by 25% while increasing crop yields.</p>
-                </div>
-            </div>
 
-            <div class="bg-gradient-to-r from-green-50 to-blue-50 p-8 rounded-2xl border border-green-100">
-                <div class="flex flex-col md:flex-row items-center">
-                    <div class="md:w-2/3 mb-6 md:mb-0">
-                        <h3 class="text-2xl font-bold text-gray-800 mb-3">Carbon Sequestration Progress</h3>
-                        <p class="text-gray-600 mb-4">Azerbaijan's forests and newly planted green spaces now absorb over 2.3 million tons of CO₂ annually, equivalent to removing 500,000 cars from the roads.</p>
-                        <div class="flex items-center">
-                            <div class="mr-8">
-                                <p class="text-sm text-gray-500">Trees Planted (2020-2023)</p>
-                                <p class="text-3xl font-bold text-green-700">4.2M</p>
-                            </div>
-                            <div>
-                                <p class="text-sm text-gray-500">Green Areas Created</p>
-                                <p class="text-3xl font-bold text-green-700">850+</p>
-                            </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6 font-serif">
+                        Making Azerbaijan <span class="text-emerald-300 italic">Greener</span> Through Measurable Science
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-emerald-50/90 leading-relaxed mb-8 max-w-2xl">
+                        From remediating Absheron's historic industrial zones to establishing Green Energy &amp; Reforestation corridors across the Caucasus and Karabakh—explore the verified evidence shaping a resilient Azerbaijan.
+                    </p>
+
+                    <div class="flex flex-wrap gap-4 mb-12">
+                        <button onclick="openActionModal('plant')" class="inline-flex items-center gap-2.5 bg-white text-forest-800 px-7 py-4 rounded-xl font-semibold hover:bg-emerald-50 shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5">
+                            <span>Join Planting Initiative</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5 text-forest-600"></i>
+                        </button>
+                        <a href="#evidence" class="inline-flex items-center gap-2.5 border-2 border-white/40 bg-white/5 hover:bg-white/15 text-white px-7 py-4 rounded-xl font-semibold transition">
+                            <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                            <span>Explore Scientific Data</span>
+                        </a>
+                    </div>
+
+                    <!-- Quick Key Metrics Strip -->
+                    <div class="grid grid-cols-3 gap-4 sm:gap-6 pt-6 border-t border-white/15">
+                        <div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-white"><span class="counter" data-target="4.2" data-decimals="1">0</span>M+</p>
+                            <p class="text-xs sm:text-sm text-emerald-200 mt-1">Native Trees Planted</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-emerald-300">+<span class="counter" data-target="12.5" data-decimals="1">0</span>%</p>
+                            <p class="text-xs sm:text-sm text-emerald-200 mt-1">Canopy Growth Since 2010</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-gold-400"><span class="counter" data-target="2.3" data-decimals="1">0</span>M t</p>
+                            <p class="text-xs sm:text-sm text-emerald-200 mt-1">Annual CO₂ Absorbed</p>
                         </div>
                     </div>
-                    <div class="md:w-1/3 flex justify-center">
-                        <div class="relative">
-                            <div class="w-48 h-48 rounded-full border-8 border-green-200 flex items-center justify-center">
-                                <div class="text-center">
-                                    <p class="text-4xl font-bold text-green-700">42%</p>
-                                    <p class="text-gray-600">Goal Achieved</p>
+                </div>
+
+                <!-- Right Visual Showcase Card -->
+                <div class="lg:col-span-5 reveal reveal-delay-2">
+                    <div class="relative">
+                        <div class="rounded-3xl overflow-hidden shadow-2xl border-4 border-white/15 bg-forest-900">
+                            <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=85"
+                                 onerror="this.src='https://placehold.co/800x600/1B5736/FFFFFF?text=Azerbaijan+Caucasus+Forests'"
+                                 alt="Lush mountain forests and valleys of Azerbaijan"
+                                 class="w-full h-[380px] sm:h-[430px] object-cover">
+                            <div class="p-5 bg-gradient-to-t from-forest-950 via-forest-900/95 to-forest-900/80">
+                                <div class="flex items-center justify-between text-xs text-emerald-300 font-semibold uppercase tracking-wider mb-1">
+                                    <span>Greater Caucasus &amp; Hirkan Biosphere</span>
+                                    <span>UNESCO Protected</span>
                                 </div>
+                                <p class="text-sm text-emerald-50/90">Relict temperate rainforests and reforestation zones preserving over 4,500 endemic plant species.</p>
                             </div>
-                            <div class="absolute top-0 left-0 w-48 h-48 rounded-full border-8 border-transparent border-t-green-600 border-r-green-600" style="transform: rotate(150deg);"></div>
+                        </div>
+
+                        <!-- Floating Stat Badge -->
+                        <div class="animate-float hidden sm:flex items-center gap-3.5 bg-white text-slate-900 p-4 rounded-2xl shadow-xl border border-forest-100 absolute -bottom-6 -left-6">
+                            <div class="w-12 h-12 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center">
+                                <i data-lucide="trees" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Urban &amp; Regional Parks</p>
+                                <p class="text-lg font-bold text-forest-800">850+ Green Zones</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -199,118 +341,379 @@
         </div>
     </section>
 
-    <!-- Progress Section -->
-    <section id="progress" class="py-20 bg-gray-50">
-        <div class="container mx-auto px-4">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl font-bold text-gray-800 mb-4 section-title">Transformation Progress</h2>
-                <p class="text-gray-600 max-w-3xl mx-auto">Visual evidence of Azerbaijan's greening transformation across different regions.</p>
+    <!-- 2. SCIENTIFIC EVIDENCE & DATA CHARTS -->
+    <section id="evidence" class="py-20 lg:py-28 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-forest-100 text-forest-700 text-xs font-bold uppercase tracking-wider mb-3">Empirical Monitoring</span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 mb-4 font-serif">Scientific Evidence &amp; Impact</h2>
+                <p class="text-slate-600 text-lg">Longitudinal telemetry from environmental monitoring stations across Baku, Ganja, Sumqayit, and agricultural basins demonstrates steady ecological recovery.</p>
             </div>
 
-            <div class="mb-12">
-                <div class="before-after-slider mb-8">
-                    <div class="relative w-full h-96">
-                        <img src="http://static.photos/construction/640x360/10" alt="Before greening project" class="absolute top-0 left-0 w-full h-full object-cover" id="before-image">
-                        <img src="http://static.photos/nature/640x360/10" alt="After greening project" class="absolute top-0 left-0 w-full h-full object-cover" id="after-image">
-                        <div class="slider-handle" id="slider-handle">
-                            <i data-lucide="chevron-left" class="w-5 h-5 text-green-600"></i>
-                            <i data-lucide="chevron-right" class="w-5 h-5 text-green-600"></i>
+            <!-- Interactive Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-14">
+                <!-- Chart 1: Air Quality -->
+                <div class="bg-slate-50/80 border border-slate-200/80 p-6 sm:p-8 rounded-3xl shadow-sm hover:shadow-md transition reveal">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-forest-100 text-forest-700 flex items-center justify-center">
+                                <i data-lucide="wind" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-900">Urban Air Quality (PM2.5)</h3>
+                                <p class="text-xs text-slate-500">Annual mean particulate concentration (µg/m³)</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">-21% Since 2015</span>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="airQualityChart"></canvas>
+                    </div>
+                    <p class="text-sm text-slate-600 mt-5 leading-relaxed">
+                        Expansion of windbreak shelterbelts along the Absheron Peninsula and electrification of Baku's public transit fleet have consistently reduced fine particulate pollution.
+                    </p>
+                </div>
+
+                <!-- Chart 2: Water Conservation -->
+                <div class="bg-slate-50/80 border border-slate-200/80 p-6 sm:p-8 rounded-3xl shadow-sm hover:shadow-md transition reveal reveal-delay-1">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                                <i data-lucide="droplets" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-900">Water Efficiency &amp; Yield</h3>
+                                <p class="text-xs text-slate-500">Kura-Aras Basin Smart Irrigation Transition</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">-28% Water Loss</span>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="waterChart"></canvas>
+                    </div>
+                    <p class="text-sm text-slate-600 mt-5 leading-relaxed">
+                        Replacing open earthen canals with lined conduits and sensor-guided drip irrigation preserves Kura River inflows while boosting orchard productivity.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Carbon Sequestration Highlight Banner -->
+            <div class="bg-gradient-to-br from-forest-50 via-emerald-50/70 to-amber-50/50 border border-forest-200/80 rounded-3xl p-8 sm:p-10 reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-8">
+                        <div class="inline-flex items-center gap-2 text-forest-700 font-semibold text-sm mb-2">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            <span>Verified National Carbon Sink</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3 font-serif">Carbon Sequestration &amp; Biodiversity Recovery</h3>
+                        <p class="text-slate-600 leading-relaxed mb-6">
+                            Azerbaijan's newly established green belts, olive groves, and restored mountain forests sequester over <strong>2.3 million metric tons of CO₂ annually</strong>—equivalent to taking 500,000 passenger vehicles off the road each year.
+                        </p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div class="bg-white/80 p-4 rounded-2xl border border-forest-100">
+                                <p class="text-xs text-slate-500">Trees Planted</p>
+                                <p class="text-2xl font-extrabold text-forest-700 mt-0.5">4.2M+</p>
+                            </div>
+                            <div class="bg-white/80 p-4 rounded-2xl border border-forest-100">
+                                <p class="text-xs text-slate-500">Protected Territory</p>
+                                <p class="text-2xl font-extrabold text-forest-700 mt-0.5">10.3%</p>
+                            </div>
+                            <div class="bg-white/80 p-4 rounded-2xl border border-forest-100">
+                                <p class="text-xs text-slate-500">Green Parks</p>
+                                <p class="text-2xl font-extrabold text-forest-700 mt-0.5">850+</p>
+                            </div>
+                            <div class="bg-white/80 p-4 rounded-2xl border border-forest-100">
+                                <p class="text-xs text-slate-500">Solar &amp; Wind Share</p>
+                                <p class="text-2xl font-extrabold text-gold-600 mt-0.5">30% Target</p>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- Circular Progress Ring -->
+                    <div class="lg:col-span-4 flex flex-col items-center justify-center">
+                        <div class="relative w-44 h-44 flex items-center justify-center">
+                            <svg class="w-44 h-44 transform -rotate-90" viewBox="0 0 160 160">
+                                <circle cx="80" cy="80" r="68" stroke="#DFF0E7" stroke-width="14" fill="transparent" />
+                                <circle cx="80" cy="80" r="68" stroke="#2E8B57" stroke-width="14" fill="transparent"
+                                        stroke-dasharray="427.25" stroke-dashoffset="247.8" stroke-linecap="round" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                <span class="text-4xl font-extrabold text-forest-800">42%</span>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-1">2030 Milestone</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-center text-slate-500 mt-3 max-w-[220px]">Progress toward Azerbaijan's 2030 National Forest &amp; Green Belt Expansion Target</p>
+                    </div>
                 </div>
-                <div class="text-center">
-                    <p class="text-gray-700 font-medium mb-2">Baku Industrial Zone Transformation (2018-2023)</p>
-                    <p class="text-gray-600">Drag the slider to see the transformation from industrial wasteland to green recreational space.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. BEFORE & AFTER TRANSFORMATION SLIDER + REGIONAL CARDS -->
+    <section id="progress" class="py-20 lg:py-28 bg-forest-50/60 border-y border-forest-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14 reveal">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-forest-100 text-forest-700 text-xs font-bold uppercase tracking-wider mb-3">Visual Proof</span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 mb-4 font-serif">Ecological Transformation</h2>
+                <p class="text-slate-600 text-lg">Drag the interactive slider below to compare remediated industrial land against newly established urban green corridors.</p>
+            </div>
+
+            <!-- Interactive Before / After Comparison Slider -->
+            <div class="max-w-5xl mx-auto mb-16 reveal">
+                <div class="bg-white p-3 sm:p-4 rounded-3xl shadow-xl border border-slate-200/80">
+                    <div id="comparison-box" class="comparison-container h-[300px] sm:h-[440px] lg:h-[500px] rounded-2xl">
+                        <!-- BEFORE Image (Base Layer) -->
+                        <img src="https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=1400&q=80"
+                             onerror="this.src='https://placehold.co/1200x600/475569/FFFFFF?text=Before:+Legacy+Industrial+Zone'"
+                             alt="Legacy industrial zone before ecological remediation"
+                             class="w-full h-full object-cover filter grayscale contrast-110">
+
+                        <span class="absolute top-4 left-4 z-10 px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold uppercase tracking-wider">
+                            Before: Industrial Soil
+                        </span>
+
+                        <!-- AFTER Image (Clipped Overlay) -->
+                        <div id="comparison-after" class="comparison-after">
+                            <img src="https://images.unsplash.com/photo-1496568816309-51d7c20e3b21?auto=format&fit=crop&w=1400&q=85"
+                                 onerror="this.src='https://placehold.co/1200x600/2E8B57/FFFFFF?text=After:+Baku+Green+Park+Corridor'"
+                                 alt="Green urban park and tree-lined promenade after remediation"
+                                 class="w-full h-full object-cover">
+                            <span class="absolute top-4 right-4 z-10 px-3.5 py-1.5 rounded-full bg-forest-700/90 backdrop-blur-md text-white text-xs font-bold uppercase tracking-wider">
+                                After: Urban Eco-Park
+                            </span>
+                        </div>
+
+                        <!-- Draggable Handle -->
+                        <div id="comparison-divider" class="comparison-divider" role="slider" aria-label="Before and after image comparison slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+                            <div class="comparison-handle">
+                                <i data-lucide="move-horizontal" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 pt-4 pb-1">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-lg">Baku White City &amp; Black City Remediation (2016–2026)</h3>
+                            <p class="text-sm text-slate-600">Over 220 hectares of oil-contaminated industrial land detoxified and converted into pedestrian green boulevards.</p>
+                        </div>
+                        <span class="text-xs font-semibold text-forest-700 bg-forest-50 px-3 py-1.5 rounded-lg border border-forest-200 self-start sm:self-center">
+                            Drag or Use Arrow Keys
+                        </span>
+                    </div>
                 </div>
             </div>
 
+            <!-- 3 Pillar Transformation Cards -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="bg-white p-6 rounded-xl shadow-md card-hover">
-                    <img src="http://static.photos/green/640x360/5" alt="Urban park" class="w-full h-48 object-cover rounded-lg mb-4">
-                    <h3 class="text-xl font-bold text-gray-800 mb-2">Urban Green Spaces</h3>
-                    <p class="text-gray-600 mb-4">Over 120 new parks created in urban areas, improving air quality and community wellbeing.</p>
-                    <div class="flex items-center text-green-600">
-                        <i data-lucide="check-circle" class="w-5 h-5 mr-2"></i>
-                        <span class="font-medium">Completed: 87 projects</span>
+                <div class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 border border-slate-100 reveal">
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=800&q=80"
+                             onerror="this.src='https://placehold.co/600x400/2E8B57/FFFFFF?text=Urban+Green+Parks'"
+                             alt="Urban green parks in Baku"
+                             class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                        <span class="absolute bottom-3 left-3 bg-white/95 text-forest-800 text-xs font-bold px-3 py-1 rounded-full shadow">Baku &amp; Sumqayit</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Urban Green Corridors</h3>
+                        <p class="text-slate-600 text-sm mb-4 leading-relaxed">Over 120 new community parks and coastal promenades engineered to reduce urban heat island temperatures by up to 2.8°C.</p>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm">
+                            <span class="inline-flex items-center gap-1.5 text-forest-700 font-semibold">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                87 Parks Completed
+                            </span>
+                            <span class="text-slate-400 text-xs">Phase II Active</span>
+                        </div>
                     </div>
                 </div>
-                
-                <div class="bg-white p-6 rounded-xl shadow-md card-hover">
-                    <img src="http://static.photos/agriculture/640x360/7" alt="Sustainable farming" class="w-full h-48 object-cover rounded-lg mb-4">
-                    <h3 class="text-xl font-bold text-gray-800 mb-2">Sustainable Agriculture</h3>
-                    <p class="text-gray-600 mb-4">Implementation of organic farming practices across 45,000 hectares of farmland.</p>
-                    <div class="flex items-center text-green-600">
-                        <i data-lucide="check-circle" class="w-5 h-5 mr-2"></i>
-                        <span class="font-medium">Completed: 62 projects</span>
+
+                <div class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 border border-slate-100 reveal reveal-delay-1">
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80"
+                             onerror="this.src='https://placehold.co/600x400/3CB371/FFFFFF?text=Sustainable+Agriculture'"
+                             alt="Sustainable terraced agriculture"
+                             class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                        <span class="absolute bottom-3 left-3 bg-white/95 text-forest-800 text-xs font-bold px-3 py-1 rounded-full shadow">Aran &amp; Shirvan</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Regenerative Agriculture</h3>
+                        <p class="text-slate-600 text-sm mb-4 leading-relaxed">Precision drip irrigation, soil salinity reversal, and organic orchard cultivation across 45,000+ hectares of fertile plains.</p>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm">
+                            <span class="inline-flex items-center gap-1.5 text-forest-700 font-semibold">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                62 Agro-Zones Active
+                            </span>
+                            <span class="text-slate-400 text-xs">+24% Soil Health</span>
+                        </div>
                     </div>
                 </div>
-                
-                <div class="bg-white p-6 rounded-xl shadow-md card-hover">
-                    <img src="http://static.photos/nature/640x360/8" alt="Forest restoration" class="w-full h-48 object-cover rounded-lg mb-4">
-                    <h3 class="text-xl font-bold text-gray-800 mb-2">Forest Restoration</h3>
-                    <p class="text-gray-600 mb-4">Replanting native tree species across degraded forest areas, increasing biodiversity.</p>
-                    <div class="flex items-center text-green-600">
-                        <i data-lucide="check-circle" class="w-5 h-5 mr-2"></i>
-                        <span class="font-medium">Completed: 34 projects</span>
+
+                <div class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 border border-slate-100 reveal reveal-delay-2">
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80"
+                             onerror="this.src='https://placehold.co/600x400/1B5736/FFFFFF?text=Forest+Restoration'"
+                             alt="Sunlight filtering through restored forest"
+                             class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                        <span class="absolute bottom-3 left-3 bg-white/95 text-forest-800 text-xs font-bold px-3 py-1 rounded-full shadow">Karabakh &amp; Caucasus</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Reforestation &amp; Eco-Zones</h3>
+                        <p class="text-slate-600 text-sm mb-4 leading-relaxed">Large-scale replanting of drought-resilient Eldar pine, Caucasian oak, and oriental plane trees in degraded mountain watersheds.</p>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm">
+                            <span class="inline-flex items-center gap-1.5 text-forest-700 font-semibold">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                34 Watersheds Restored
+                            </span>
+                            <span class="text-slate-400 text-xs">92% Survival Rate</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Solutions Section -->
-    <section id="solutions" class="py-20 bg-white">
-        <div class="container mx-auto px-4">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl font-bold text-gray-800 mb-4 section-title">Proven Solutions</h2>
-                <p class="text-gray-600 max-w-3xl mx-auto">Evidence-based strategies that have shown measurable results in making Azerbaijan greener.</p>
+    <!-- 4. INTERACTIVE IMPACT SIMULATOR -->
+    <section id="calculator" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-forest-900 rounded-3xl p-8 sm:p-12 text-white shadow-2xl relative overflow-hidden reveal">
+                <div class="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+                    <div class="lg:col-span-6">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4">
+                            <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+                            <span>Interactive Ecological Simulator</span>
+                        </span>
+                        <h2 class="text-3xl sm:text-4xl font-bold font-serif mb-4">Calculate Your Green Impact</h2>
+                        <p class="text-emerald-100/85 mb-8 leading-relaxed">
+                            Adjust the sliders to simulate how community tree-planting campaigns and native shrub restoration translate into measurable climate benefits for Azerbaijan.
+                        </p>
+
+                        <!-- Slider 1: Trees -->
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="tree-slider" class="text-sm font-semibold text-emerald-100">Trees Planted (Eldar Pine / Oak / Olive)</label>
+                                <span id="tree-count-display" class="text-lg font-extrabold text-emerald-300 bg-white/10 px-3 py-0.5 rounded-lg">250 Trees</span>
+                            </div>
+                            <input id="tree-slider" type="range" min="10" max="5000" step="10" value="250" class="eco-slider w-full">
+                            <div class="flex justify-between text-[11px] text-emerald-300/70 mt-1">
+                                <span>10 (Family)</span>
+                                <span>1,000 (School)</span>
+                                <span>5,000 (Community Forest)</span>
+                            </div>
+                        </div>
+
+                        <!-- Slider 2: Years -->
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="year-slider" class="text-sm font-semibold text-emerald-100">Growth Horizon</label>
+                                <span id="year-count-display" class="text-lg font-extrabold text-gold-400 bg-white/10 px-3 py-0.5 rounded-lg">10 Years</span>
+                            </div>
+                            <input id="year-slider" type="range" min="1" max="30" step="1" value="10" class="eco-slider w-full">
+                        </div>
+
+                        <button onclick="pledgeSimulatedTrees()" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-forest-950 font-bold px-6 py-3.5 rounded-xl transition shadow-lg">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Pledge This Goal via Gmail</span>
+                        </button>
+                    </div>
+
+                    <!-- Live Output Cards -->
+                    <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="glass-card p-6 rounded-2xl">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center mb-3">
+                                <i data-lucide="cloud-off" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-xs uppercase tracking-wider text-emerald-200">Total CO₂ Sequestered</p>
+                            <p id="sim-co2" class="text-3xl font-extrabold text-white mt-1">54,425 kg</p>
+                            <p class="text-xs text-emerald-200/80 mt-1">Based on 21.77 kg CO₂/tree/year</p>
+                        </div>
+
+                        <div class="glass-card p-6 rounded-2xl">
+                            <div class="w-10 h-10 rounded-xl bg-sky-400/20 text-sky-300 flex items-center justify-center mb-3">
+                                <i data-lucide="wind" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-xs uppercase tracking-wider text-emerald-200">Clean Oxygen Generated</p>
+                            <p id="sim-o2" class="text-3xl font-extrabold text-white mt-1">295,000 kg</p>
+                            <p class="text-xs text-emerald-200/80 mt-1">Supports ~1,000 people annually</p>
+                        </div>
+
+                        <div class="glass-card p-6 rounded-2xl">
+                            <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-gold-400 flex items-center justify-center mb-3">
+                                <i data-lucide="car" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-xs uppercase tracking-wider text-emerald-200">Car Emissions Offset</p>
+                            <p id="sim-cars" class="text-3xl font-extrabold text-white mt-1">11.8 Cars</p>
+                            <p class="text-xs text-emerald-200/80 mt-1">Equivalent annual vehicle footprint</p>
+                        </div>
+
+                        <div class="glass-card p-6 rounded-2xl">
+                            <div class="w-10 h-10 rounded-xl bg-teal-400/20 text-teal-300 flex items-center justify-center mb-3">
+                                <i data-lucide="sprout" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-xs uppercase tracking-wider text-emerald-200">Canopy Area Restored</p>
+                            <p id="sim-area" class="text-3xl font-extrabold text-white mt-1">0.25 ha</p>
+                            <p class="text-xs text-emerald-200/80 mt-1">At optimal 1,000 trees/hectare density</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. PROVEN SOLUTIONS -->
+    <section id="solutions" class="py-20 bg-slate-50 border-t border-slate-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-forest-100 text-forest-700 text-xs font-bold uppercase tracking-wider mb-3">Science-Backed Methodology</span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 mb-4 font-serif">Proven Ecological Solutions</h2>
+                <p class="text-slate-600 text-lg">Four core engineering and botanical strategies driving high survival rates across Azerbaijan's diverse microclimates.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <div class="bg-green-50 p-6 rounded-xl border border-green-100">
-                    <div class="bg-green-100 w-14 h-14 rounded-xl flex items-center justify-center mb-6">
-                        <i data-lucide="sprout" class="w-7 h-7 text-green-700"></i>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-7 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 reveal">
+                    <div class="w-14 h-14 rounded-2xl bg-forest-100 text-forest-700 flex items-center justify-center mb-6">
+                        <i data-lucide="sprout" class="w-7 h-7"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-3">Native Planting</h3>
-                    <p class="text-gray-600 mb-4">Using locally adapted plant species increases survival rates by 65% compared to non-native species.</p>
-                    <div class="flex items-center text-green-700">
-                        <i data-lucide="trending-up" class="w-5 h-5 mr-2"></i>
-                        <span>Success Rate: 92%</span>
-                    </div>
-                </div>
-                
-                <div class="bg-green-50 p-6 rounded-xl border border-green-100">
-                    <div class="bg-green-100 w-14 h-14 rounded-xl flex items-center justify-center mb-6">
-                        <i data-lucide="cloud-rain" class="w-7 h-7 text-green-700"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-3">Smart Irrigation</h3>
-                    <p class="text-gray-600 mb-4">Sensor-based irrigation systems reduce water usage by 40% while maintaining healthy green spaces.</p>
-                    <div class="flex items-center text-green-700">
-                        <i data-lucide="droplet" class="w-5 h-5 mr-2"></i>
-                        <span>Water Saved: 1.2M m³/year</span>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2.5">Endemic Species</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-5">Prioritizing Eldar pine (<em>Pinus brutia var. eldarica</em>), olive, and pomegranate cultivars adapted to Caspian winds and arid summers.</p>
+                    <div class="pt-3 border-t border-slate-100 flex items-center text-forest-700 text-sm font-bold">
+                        <i data-lucide="trending-up" class="w-4 h-4 mr-2"></i>
+                        <span>92% Sapling Survival</span>
                     </div>
                 </div>
-                
-                <div class="bg-green-50 p-6 rounded-xl border border-green-100">
-                    <div class="bg-green-100 w-14 h-14 rounded-xl flex items-center justify-center mb-6">
-                        <i data-lucide="recycle" class="w-7 h-7 text-green-700"></i>
+
+                <div class="bg-white p-7 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 reveal reveal-delay-1">
+                    <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center mb-6">
+                        <i data-lucide="cloud-rain" class="w-7 h-7"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-3">Urban Composting</h3>
-                    <p class="text-gray-600 mb-4">Community composting reduces landfill waste by 30% and creates nutrient-rich soil for urban gardens.</p>
-                    <div class="flex items-center text-green-700">
-                        <i data-lucide="leaf" class="w-5 h-5 mr-2"></i>
-                        <span>Reduced Waste: 15,000 tons</span>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2.5">IoT Drip Irrigation</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-5">Soil-moisture telemetry and recycled greywater networks cut freshwater consumption by 40% across Absheron green belts.</p>
+                    <div class="pt-3 border-t border-slate-100 flex items-center text-sky-700 text-sm font-bold">
+                        <i data-lucide="droplet" class="w-4 h-4 mr-2"></i>
+                        <span>1.2M m³ Saved/Yr</span>
                     </div>
                 </div>
-                
-                <div class="bg-green-50 p-6 rounded-xl border border-green-100">
-                    <div class="bg-green-100 w-14 h-14 rounded-xl flex items-center justify-center mb-6">
-                        <i data-lucide="users" class="w-7 h-7 text-green-700"></i>
+
+                <div class="bg-white p-7 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 reveal reveal-delay-2">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-6">
+                        <i data-lucide="recycle" class="w-7 h-7"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-3">Community Engagement</h3>
-                    <p class="text-gray-600 mb-4">Local participation increases project sustainability and maintenance by 3x compared to top-down approaches.</p>
-                    <div class="flex items-center text-green-700">
-                        <i data-lucide="heart" class="w-5 h-5 mr-2"></i>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2.5">Circular Bio-Compost</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-5">Municipal organic waste is converted into nutrient-dense humus to enrich sandy coastal soils without synthetic fertilizers.</p>
+                    <div class="pt-3 border-t border-slate-100 flex items-center text-amber-700 text-sm font-bold">
+                        <i data-lucide="leaf" class="w-4 h-4 mr-2"></i>
+                        <span>15,000 t Waste Diverted</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-7 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 reveal reveal-delay-3">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-6">
+                        <i data-lucide="users" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2.5">Youth &amp; Civic Action</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-5">School eco-clubs, university researchers, and citizen stewards maintain local tree plots, tripling long-term retention.</p>
+                    <div class="pt-3 border-t border-slate-100 flex items-center text-emerald-700 text-sm font-bold">
+                        <i data-lucide="heart" class="w-4 h-4 mr-2"></i>
                         <span>85,000+ Volunteers</span>
                     </div>
                 </div>
@@ -318,147 +721,933 @@
         </div>
     </section>
 
-    <!-- Gallery Section -->
-    <section id="gallery" class="py-20 bg-gray-50">
-        <div class="container mx-auto px-4">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl font-bold text-gray-800 mb-4 section-title">Visual Evidence Gallery</h2>
-                <p class="text-gray-600 max-w-3xl mx-auto">Stunning visuals showcasing Azerbaijan's natural beauty and greening achievements.</p>
+    <!-- 6. REGIONAL GALLERY (Interactive Lightbox Cards) -->
+    <section id="gallery" class="py-20 lg:py-28 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 reveal">
+                <div class="max-w-2xl">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-forest-100 text-forest-700 text-xs font-bold uppercase tracking-wider mb-3">Field Documentation</span>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 font-serif">Regional Case Studies</h2>
+                </div>
+                <p class="text-slate-600 mt-3 md:mt-0 text-sm sm:text-base">Click any region card to inspect detailed environmental metrics.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-                <div class="rounded-xl overflow-hidden shadow-lg">
-                    <img src="http://static.photos/nature/640x360/101" alt="Azerbaijan mountains" class="w-full h-64 object-cover transition-transform duration-500 hover:scale-105">
-                    <div class="p-4 bg-white">
-                        <p class="text-gray-800 font-medium">Caucasus Mountains Preservation</p>
-                        <p class="text-sm text-gray-600">Protected area increased by 25% since 2018</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-14">
+                <!-- Gallery Card 1 -->
+                <div onclick="openGalleryModal(0)" class="group cursor-pointer rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition duration-300 border border-slate-100 bg-white reveal">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85"
+                             onerror="this.src='https://placehold.co/800x500/1B5736/FFFFFF?text=Caucasus+Mountains'"
+                             alt="Greater Caucasus alpine meadows and forests"
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <span class="absolute top-4 right-4 bg-white/90 text-slate-900 p-2 rounded-full opacity-90 group-hover:scale-110 transition">
+                            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                        </span>
+                        <div class="absolute bottom-4 left-4 text-white">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Gabala &amp; Ismayilli</span>
+                            <h3 class="text-xl font-bold">Greater Caucasus Preservation</h3>
+                        </div>
+                    </div>
+                    <div class="p-5 flex items-center justify-between">
+                        <p class="text-sm text-slate-600">Protected alpine forest cover expanded by 25% since 2018.</p>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-forest-600 flex-shrink-0 ml-2"></i>
                     </div>
                 </div>
-                
-                <div class="rounded-xl overflow-hidden shadow-lg">
-                    <img src="http://static.photos/green/640x360/102" alt="Urban green space" class="w-full h-64 object-cover transition-transform duration-500 hover:scale-105">
-                    <div class="p-4 bg-white">
-                        <p class="text-gray-800 font-medium">Baku Green Corridor</p>
-                        <p class="text-sm text-gray-600">12km of interconnected parks and gardens</p>
+
+                <!-- Gallery Card 2 -->
+                <div onclick="openGalleryModal(1)" class="group cursor-pointer rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition duration-300 border border-slate-100 bg-white reveal reveal-delay-1">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=900&q=85"
+                             onerror="this.src='https://placehold.co/800x500/2E8B57/FFFFFF?text=Baku+Green+Corridor'"
+                             alt="Tree-lined urban green corridor"
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <span class="absolute top-4 right-4 bg-white/90 text-slate-900 p-2 rounded-full opacity-90 group-hover:scale-110 transition">
+                            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                        </span>
+                        <div class="absolute bottom-4 left-4 text-white">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Absheron Peninsula</span>
+                            <h3 class="text-xl font-bold">Baku Green Corridor</h3>
+                        </div>
+                    </div>
+                    <div class="p-5 flex items-center justify-between">
+                        <p class="text-sm text-slate-600">12 km of interconnected botanical parks and coastal windbreaks.</p>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-forest-600 flex-shrink-0 ml-2"></i>
                     </div>
                 </div>
-                
-                <div class="rounded-xl overflow-hidden shadow-lg">
-                    <img src="http://static.photos/agriculture/640x360/103" alt="Sustainable farm" class="w-full h-64 object-cover transition-transform duration-500 hover:scale-105">
-                    <div class="p-4 bg-white">
-                        <p class="text-gray-800 font-medium">Organic Farming Expansion</p>
-                        <p class="text-sm text-gray-600">350+ farms transitioned to sustainable practices</p>
+
+                <!-- Gallery Card 3 -->
+                <div onclick="openGalleryModal(2)" class="group cursor-pointer rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition duration-300 border border-slate-100 bg-white reveal reveal-delay-2">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=85"
+                             onerror="this.src='https://placehold.co/800x500/3CB371/FFFFFF?text=Hirkan+Subtropical+Forest'"
+                             alt="Misty subtropical forest canopy in Lankaran"
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <span class="absolute top-4 right-4 bg-white/90 text-slate-900 p-2 rounded-full opacity-90 group-hover:scale-110 transition">
+                            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                        </span>
+                        <div class="absolute bottom-4 left-4 text-white">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Lankaran &amp; Astara</span>
+                            <h3 class="text-xl font-bold">Hirkan Biosphere &amp; Agro-Forests</h3>
+                        </div>
+                    </div>
+                    <div class="p-5 flex items-center justify-between">
+                        <p class="text-sm text-slate-600">350+ sustainable tea &amp; citrus farms buffering ancient forests.</p>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-forest-600 flex-shrink-0 ml-2"></i>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl p-8 shadow-lg">
-                <div class="flex flex-col md:flex-row items-center">
-                    <div class="md:w-1/3 mb-6 md:mb-0">
-                        <div class="text-center">
-                            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-green-100 mb-4">
-                                <i data-lucide="camera" class="w-12 h-12 text-green-600"></i>
-                            </div>
-                            <h3 class="text-2xl font-bold text-gray-800">Photo Evidence Program</h3>
-                        </div>
+            <!-- Citizen Science Banner -->
+            <div class="bg-forest-50 border border-forest-200/80 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 reveal">
+                <div class="flex items-start sm:items-center gap-5">
+                    <div class="w-16 h-16 rounded-2xl bg-forest-600 text-white flex items-center justify-center flex-shrink-0 shadow-md">
+                        <i data-lucide="camera" class="w-8 h-8"></i>
                     </div>
-                    <div class="md:w-2/3">
-                        <p class="text-gray-600 mb-4">Citizen scientists have contributed over 5,000 before-and-after photos documenting environmental changes across Azerbaijan. This crowdsourced evidence helps track progress and identify areas needing attention.</p>
-                        <div class="flex flex-wrap gap-3">
-                            <span class="bg-green-50 text-green-700 px-4 py-2 rounded-full text-sm font-medium">Geotagged Photos</span>
-                            <span class="bg-green-50 text-green-700 px-4 py-2 rounded-full text-sm font-medium">Time Comparisons</span>
-                            <span class="bg-green-50 text-green-700 px-4 py-2 rounded-full text-sm font-medium">Progress Tracking</span>
-                            <span class="bg-green-50 text-green-700 px-4 py-2 rounded-full text-sm font-medium">Community Validation</span>
-                        </div>
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Citizen Science Photo Archive</h3>
+                        <p class="text-slate-600 text-sm sm:text-base max-w-2xl">
+                            Over 5,000 geotagged before-and-after observations contributed by students and residents help verify sapling survival across all 66 districts.
+                        </p>
                     </div>
                 </div>
+                <button onclick="openActionModal('photo')" class="w-full md:w-auto px-6 py-3.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-semibold transition shadow-sm whitespace-nowrap">
+                    Contribute Field Photo
+                </button>
             </div>
         </div>
     </section>
 
-    <!-- Action Section -->
-    <section id="action" class="py-20 hero-gradient text-white">
-        <div class="container mx-auto px-4">
-            <div class="max-w-4xl mx-auto text-center">
-                <h2 class="text-4xl font-bold mb-6 section-title">Take Action Now</h2>
-                <p class="text-xl mb-10 text-green-50">Join thousands of Azerbaijanis working together to create a greener, more sustainable future. Evidence shows that collective action creates real change.</p>
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-                    <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl border border-white/20">
-                        <div class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-6">
-                            <i data-lucide="tree-pine" class="w-8 h-8 text-white"></i>
+    <!-- 7. TAKE ACTION & GMAIL INTEGRATION -->
+    <section id="action" class="py-20 lg:py-28 hero-mesh text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center mb-14 reveal">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-white/15 text-emerald-200 text-xs font-bold uppercase tracking-wider mb-3">Direct Participation</span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 font-serif">Take Action Now</h2>
+                <p class="text-lg text-emerald-50/90">
+                    Every initiative below is directly connected to our coordination desk (<span class="underline decoration-emerald-300 font-medium">adnankhalidov25@gmail.com</span>). Choose how you want to contribute today.
+                </p>
+            </div>
+
+            <!-- 3 Action Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-14">
+                <!-- Card 1: Plant a Tree -->
+                <div class="glass-card p-8 rounded-3xl flex flex-col justify-between hover:bg-white/15 transition reveal">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center mb-6">
+                            <i data-lucide="tree-pine" class="w-7 h-7 text-emerald-300"></i>
                         </div>
-                        <h3 class="text-2xl font-bold mb-4">Plant a Tree</h3>
-                        <p class="mb-6 text-green-100">Join our tree-planting initiatives across Azerbaijan. Each tree removes 21kg of CO₂ annually.</p>
-                        <button class="bg-white text-green-700 px-6 py-3 rounded-lg font-semibold hover:bg-green-50 transition duration-300 w-full">Join Planting Event</button>
+                        <h3 class="text-2xl font-bold mb-3">Plant a Tree</h3>
+                        <p class="text-emerald-100/90 text-sm leading-relaxed mb-6">
+                            Register yourself, your school, or your organization for upcoming weekend planting drives in Baku, Ganja, Gabala, and Lankaran.
+                        </p>
                     </div>
-                    
-                    <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl border border-white/20">
-                        <div class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-6">
-                            <i data-lucide="school" class="w-8 h-8 text-white"></i>
+                    <button onclick="openActionModal('plant')" class="w-full py-3.5 px-6 rounded-xl bg-white text-forest-800 font-bold hover:bg-emerald-50 transition shadow-lg flex items-center justify-center gap-2">
+                        <i data-lucide="calendar-plus" class="w-4 h-4 text-forest-600"></i>
+                        <span>Join Planting Event</span>
+                    </button>
+                </div>
+
+                <!-- Card 2: Educate Others -->
+                <div class="glass-card p-8 rounded-3xl flex flex-col justify-between hover:bg-white/15 transition reveal reveal-delay-1">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center mb-6">
+                            <i data-lucide="book-open-check" class="w-7 h-7 text-gold-400"></i>
                         </div>
-                        <h3 class="text-2xl font-bold mb-4">Educate Others</h3>
-                        <p class="mb-6 text-green-100">Access our evidence-based educational materials to spread awareness in your community.</p>
-                        <button class="bg-transparent border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/20 transition duration-300 w-full">Download Resources</button>
+                        <h3 class="text-2xl font-bold mb-3">Educate &amp; Present</h3>
+                        <p class="text-emerald-100/90 text-sm leading-relaxed mb-6">
+                            Download our verified Ecological Fact Sheet immediately for classroom presentations, or request workshop materials via Gmail.
+                        </p>
                     </div>
-                    
-                    <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl border border-white/20">
-                        <div class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-6">
-                            <i data-lucide="camera" class="w-8 h-8 text-white"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold mb-4">Document Progress</h3>
-                        <p class="mb-6 text-green-100">Contribute to our evidence database by submitting before-and-after photos of environmental changes.</p>
-                        <button class="bg-white text-green-700 px-6 py-3 rounded-lg font-semibold hover:bg-green-50 transition duration-300 w-full">Submit Photos</button>
+                    <div class="space-y-2.5">
+                        <button onclick="downloadEvidenceReport()" class="w-full py-3.5 px-6 rounded-xl bg-emerald-400 text-forest-950 font-bold hover:bg-emerald-300 transition shadow-lg flex items-center justify-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Download Fact Sheet</span>
+                        </button>
+                        <button onclick="openActionModal('educate')" class="w-full py-2.5 px-4 rounded-xl border border-white/30 text-white text-xs font-semibold hover:bg-white/10 transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                            <span>Request School Kit via Gmail</span>
+                        </button>
                     </div>
                 </div>
-                
-                <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl border border-white/20">
-                    <h3 class="text-2xl font-bold mb-4">Stay Informed</h3>
-                    <p class="mb-6 text-green-100">Get monthly updates on environmental progress, evidence reports, and opportunities to get involved.</p>
-                    <div class="flex flex-col md:flex-row gap-4">
-                        <input type="email" placeholder="Your email address" class="flex-grow px-6 py-4 rounded-lg text-gray-800">
-                        <button class="bg-green-600 text-white px-8 py-4 rounded-lg font-semibold hover:bg-green-700 transition duration-300">Subscribe for Updates</button>
+
+                <!-- Card 3: Document Progress -->
+                <div class="glass-card p-8 rounded-3xl flex flex-col justify-between hover:bg-white/15 transition reveal reveal-delay-2">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center mb-6">
+                            <i data-lucide="camera" class="w-7 h-7 text-sky-300"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-3">Document Progress</h3>
+                        <p class="text-emerald-100/90 text-sm leading-relaxed mb-6">
+                            Submit local environmental observations, tree-planting photos, or areas needing greening directly to our review team.
+                        </p>
                     </div>
+                    <button onclick="openActionModal('photo')" class="w-full py-3.5 px-6 rounded-xl bg-white text-forest-800 font-bold hover:bg-emerald-50 transition shadow-lg flex items-center justify-center gap-2">
+                        <i data-lucide="upload-cloud" class="w-4 h-4 text-forest-600"></i>
+                        <span>Submit Photos via Gmail</span>
+                    </button>
                 </div>
+            </div>
+
+            <!-- Newsletter / Direct Gmail Dispatch Box -->
+            <div class="max-w-4xl mx-auto glass-card p-8 sm:p-10 rounded-3xl reveal">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold">Stay Informed &amp; Connect Directly</h3>
+                        <p class="text-emerald-100/85 text-sm mt-1">Subscribe for monthly ecological briefings or send a direct inquiry to <span class="font-semibold text-white">adnankhalidov25@gmail.com</span>.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-400/20 text-emerald-200 text-xs font-semibold self-start">
+                        <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                        <span>Instant Gmail Dispatch</span>
+                    </span>
+                </div>
+
+                <form id="newsletter-form" class="flex flex-col sm:flex-row gap-3">
+                    <input id="newsletter-email" type="email" required placeholder="Enter your email address (e.g., name@gmail.com)"
+                           class="flex-grow px-5 py-4 rounded-xl bg-white text-slate-900 placeholder-slate-400 font-medium focus:outline-none focus:ring-4 focus:ring-emerald-400/40">
+                    <button type="submit" class="px-8 py-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold transition shadow-lg flex items-center justify-center gap-2 whitespace-nowrap">
+                        <i data-lucide="mail-plus" class="w-5 h-5"></i>
+                        <span>Subscribe via Gmail</span>
+                    </button>
+                </form>
+                <p id="newsletter-feedback" class="hidden mt-3 text-sm text-emerald-200 font-medium"></p>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="bg-gray-800 text-white py-12">
-        <div class="container mx-auto px-4">
-            <div class="flex flex-col md:flex-row justify-between items-center">
-                <div class="mb-6 md:mb-0">
-                    <div class="flex items-center mb-4">
-                        <i data-lucide="leaf" class="w-8 h-8 text-green-400 mr-2"></i>
-                        <span class="text-2xl font-bold">Green Azerbaijan</span>
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 text-slate-300 py-14 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 pb-10 border-b border-slate-800">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-9 h-9 rounded-xl bg-forest-600 text-white flex items-center justify-center">
+                            <i data-lucide="sprout" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-2xl font-bold text-white">Green Azerbaijan</span>
                     </div>
-                    <p class="text-gray-400">Evidence-based environmental action for a sustainable future.</p>
+                    <p class="text-slate-400 text-sm max-w-md">Evidence-based environmental action, urban greening, and scientific conservation across the Republic of Azerbaijan.</p>
                 </div>
-                
-                <div class="flex space-x-6">
-                    <a href="#" class="text-gray-400 hover:text-white">
-                        <i data-lucide="facebook" class="w-6 h-6"></i>
-                    </a>
-                    <a href="#" class="text-gray-400 hover:text-white">
-                        <i data-lucide="instagram" class="w-6 h-6"></i>
-                    </a>
-                    <a href="#" class="text-gray-400 hover:text-white">
-                        <i data-lucide="twitter" class="w-6 h-6"></i>
-                    </a>
-                    <a href="#" class="text-gray-400 hover:text-white">
-                        <i data-lucide="youtube" class="w-6 h-6"></i>
-                    </a>
+
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <button onclick="openActionModal('contact')" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-600 text-white text-sm font-semibold transition">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <span>adnankhalidov25@gmail.com</span>
+                    </button>
+                    <button onclick="copyCoordinatorEmail()" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Copy Address</span>
+                    </button>
                 </div>
             </div>
-            
-            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
-                <p>&copy; 2023 Green Azerbaijan Initiative. All rights reserved. | Data sources: Ministry of Ecology, UNEP, World Bank Environmental Data</p>
-                <p class="mt-2">Evidence matters. Every number tells a story of progress.</p>
+
+            <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+                <p>&copy; 2026 Green Azerbaijan Initiative. Reference Datasets: Ministry of Ecology &amp; Natural Resources, UNEP, World Bank.</p>
+                <p class="text-slate-400 font-medium">Evidence matters. Every tree builds resilience.</p>
             </div>
         </div>
     </footer>
 
-    <script src="script.js"></script>
+    <!-- INTERACTIVE ACTION / GMAIL MODAL -->
+    <div id="action-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200 transform transition-all">
+            <!-- Modal Header -->
+            <div class="bg-forest-800 text-white px-6 py-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+                        <i id="modal-icon" data-lucide="mail" class="w-5 h-5 text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-title" class="text-xl font-bold">Connect with Green Azerbaijan</h3>
+                        <p class="text-xs text-emerald-200">Recipient: adnankhalidov25@gmail.com</p>
+                    </div>
+                </div>
+                <button onclick="closeActionModal()" class="p-2 rounded-xl hover:bg-white/10 text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form Body -->
+            <form id="gmail-action-form" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="modal-mode" value="contact">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Your Full Name *</label>
+                        <input id="form-name" type="text" required placeholder="e.g., Leyla Mammadova"
+                               class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-forest-500 focus:ring-2 focus:ring-forest-200 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Region / City *</label>
+                        <select id="form-city" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-forest-500 focus:ring-2 focus:ring-forest-200 outline-none text-sm bg-white">
+                            <option value="Baku (Absheron)">Baku (Absheron)</option>
+                            <option value="Ganja">Ganja</option>
+                            <option value="Sumqayit">Sumqayit</option>
+                            <option value="Gabala">Gabala</option>
+                            <option value="Lankaran">Lankaran</option>
+                            <option value="Shusha / Karabakh">Shusha / Karabakh</option>
+                            <option value="Sheki">Sheki</option>
+                            <option value="Other Region">Other Region</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Dynamic Conditional Field: Planting Event -->
+                <div id="field-plant-group" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Participants Count</label>
+                        <input id="form-participants" type="number" min="1" max="500" value="1"
+                               class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-forest-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Preferred Weekend</label>
+                        <input id="form-date" type="date"
+                               class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-forest-500 outline-none text-sm">
+                    </div>
+                </div>
+
+                <!-- Dynamic Conditional Field: Photo Evidence -->
+                <div id="field-photo-group" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Attach Field Photo Preview (Optional)</label>
+                        <input id="form-photo-input" type="file" accept="image/*"
+                               class="w-full text-sm text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-forest-100 file:text-forest-800 hover:file:bg-forest-200 cursor-pointer">
+                        <p class="text-[11px] text-slate-500 mt-1">Note: Your photo metadata will be formatted into the email; remember to attach the image file directly inside the Gmail window.</p>
+                    </div>
+                    <div id="photo-preview-wrapper" class="hidden rounded-xl overflow-hidden border border-slate-200 max-h-40">
+                        <img id="photo-preview-img" src="" alt="Selected evidence preview" class="w-full h-40 object-cover">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Subject</label>
+                    <input id="form-subject" type="text" required
+                           class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-forest-500 focus:ring-2 focus:ring-forest-200 outline-none text-sm font-medium">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Message / Details *</label>
+                    <textarea id="form-message" rows="4" required
+                              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-forest-500 focus:ring-2 focus:ring-forest-200 outline-none text-sm leading-relaxed"></textarea>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                    <button type="submit" class="flex-1 py-3.5 px-6 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold shadow-lg transition flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Open &amp; Send in Gmail</span>
+                    </button>
+                    <button type="button" onclick="sendViaDefaultMailApp()" class="py-3.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                        <span>Mail App</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- REGIONAL GALLERY LIGHTBOX MODAL -->
+    <div id="gallery-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="relative h-64 sm:h-72">
+                <img id="gal-modal-img" src="" alt="Region showcase" class="w-full h-full object-cover">
+                <button onclick="closeGalleryModal()" class="absolute top-4 right-4 p-2.5 rounded-full bg-slate-900/75 text-white hover:bg-slate-900 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6 text-white">
+                    <span id="gal-modal-tag" class="text-xs font-bold uppercase tracking-wider text-emerald-300"></span>
+                    <h3 id="gal-modal-title" class="text-2xl font-bold font-serif"></h3>
+                </div>
+            </div>
+            <div class="p-6 sm:p-8">
+                <p id="gal-modal-desc" class="text-slate-600 leading-relaxed mb-6"></p>
+                <div class="grid grid-cols-3 gap-4 p-4 rounded-2xl bg-forest-50 border border-forest-100 mb-6 text-center">
+                    <div>
+                        <p class="text-[11px] uppercase text-slate-500 font-semibold">Key Metric</p>
+                        <p id="gal-modal-stat1" class="text-lg font-extrabold text-forest-800 mt-0.5"></p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] uppercase text-slate-500 font-semibold">Primary Flora</p>
+                        <p id="gal-modal-stat2" class="text-sm font-bold text-forest-800 mt-1"></p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] uppercase text-slate-500 font-semibold">Status</p>
+                        <p id="gal-modal-stat3" class="text-sm font-bold text-emerald-700 mt-1"></p>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button onclick="closeGalleryModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">Close</button>
+                    <button onclick="inquireRegionFromGallery()" class="px-5 py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-semibold text-sm flex items-center gap-2">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <span>Volunteer in This Region</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-6 right-6 z-[80] hidden items-center gap-3 bg-slate-900 text-white px-5 py-4 rounded-2xl shadow-2xl border border-slate-700 max-w-sm">
+        <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="check" class="w-5 h-5"></i>
+        </div>
+        <p id="toast-message" class="text-sm font-medium"></p>
+    </div>
+
+    <!-- INLINE APPLICATION SCRIPT -->
+    <script>
+        const TARGET_EMAIL = "adnankhalidov25@gmail.com";
+
+        // Initialize Lucide Icons
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            initScrollEffects();
+            initCounters();
+            initCharts();
+            initComparisonSlider();
+            initImpactSimulator();
+            initForms();
+        });
+
+        // 1. Mobile Navigation & Scroll Progress
+        const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+        const mobileMenu = document.getElementById("mobile-menu");
+
+        mobileMenuBtn.addEventListener("click", () => {
+            mobileMenu.classList.toggle("hidden");
+        });
+
+        document.querySelectorAll(".mobile-nav-link").forEach(link => {
+            link.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+        });
+
+        // Presentation Slide Mode Toggle
+        const presentationToggle = document.getElementById("presentation-toggle");
+        const presentationLabel = document.getElementById("presentation-label");
+        presentationToggle.addEventListener("click", () => {
+            document.body.classList.toggle("presentation-mode");
+            const active = document.body.classList.contains("presentation-mode");
+            presentationLabel.textContent = active ? "Exit Slide Mode" : "Slide Mode";
+            showToast(active ? "Slide Presentation Mode enabled (full-height sections)." : "Standard scroll layout restored.");
+        });
+
+        function initScrollEffects() {
+            const progressBar = document.getElementById("scroll-progress");
+            window.addEventListener("scroll", () => {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+                progressBar.style.width = `${progress}%`;
+            });
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+        }
+
+        // 2. Animated Stat Counters
+        function initCounters() {
+            const counters = document.querySelectorAll(".counter");
+            const counterObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const el = entry.target;
+                    const target = parseFloat(el.dataset.target);
+                    const decimals = parseInt(el.dataset.decimals || "0", 10);
+                    const duration = 1600;
+                    const startTime = performance.now();
+
+                    function update(now) {
+                        const elapsed = now - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        const current = target * eased;
+                        el.textContent = current.toFixed(decimals);
+                        if (progress < 1) {
+                            requestAnimationFrame(update);
+                        } else {
+                            el.textContent = target.toFixed(decimals);
+                        }
+                    }
+                    requestAnimationFrame(update);
+                    obs.unobserve(el);
+                });
+            }, { threshold: 0.5 });
+
+            counters.forEach(c => counterObserver.observe(c));
+        }
+
+        // 3. Chart.js Data Visualizations
+        function initCharts() {
+            // Air Quality Chart
+            const airCtx = document.getElementById("airQualityChart").getContext("2d");
+            new Chart(airCtx, {
+                type: "line",
+                data: {
+                    labels: ["2015", "2017", "2019", "2021", "2023", "2025", "2026"],
+                    datasets: [
+                        {
+                            label: "Baku Metro PM2.5 (µg/m³)",
+                            data: [29.4, 28.1, 26.5, 25.2, 24.1, 23.4, 22.9],
+                            borderColor: "#2E8B57",
+                            backgroundColor: "rgba(46, 139, 87, 0.14)",
+                            borderWidth: 3,
+                            pointBackgroundColor: "#1B5736",
+                            pointRadius: 4,
+                            fill: true,
+                            tension: 0.35
+                        },
+                        {
+                            label: "Sumqayit Eco-Zone PM2.5 (µg/m³)",
+                            data: [34.0, 31.8, 29.2, 27.6, 26.0, 24.8, 24.1],
+                            borderColor: "#D4AF37",
+                            backgroundColor: "rgba(212, 175, 55, 0.08)",
+                            borderWidth: 2.5,
+                            borderDash: [5, 5],
+                            pointBackgroundColor: "#B59224",
+                            pointRadius: 4,
+                            fill: false,
+                            tension: 0.35
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: "bottom", labels: { boxWidth: 12, font: { family: "Inter", size: 12 } } }
+                    },
+                    scales: {
+                        y: { beginAtZero: false, min: 18, max: 38, grid: { color: "rgba(0,0,0,0.05)" } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Water Conservation Chart
+            const waterCtx = document.getElementById("waterChart").getContext("2d");
+            new Chart(waterCtx, {
+                type: "bar",
+                data: {
+                    labels: ["2016", "2018", "2020", "2022", "2024", "2026"],
+                    datasets: [
+                        {
+                            label: "Water Usage Index (Baseline = 100)",
+                            data: [100, 94, 87, 81, 75, 72],
+                            backgroundColor: "#0284C7",
+                            borderRadius: 8
+                        },
+                        {
+                            label: "Agricultural Yield Index",
+                            data: [100, 105, 111, 117, 123, 128],
+                            backgroundColor: "#2E8B57",
+                            borderRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: "bottom", labels: { boxWidth: 12, font: { family: "Inter", size: 12 } } }
+                    },
+                    scales: {
+                        y: { beginAtZero: false, min: 50, max: 140, grid: { color: "rgba(0,0,0,0.05)" } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // 4. Interactive Before / After Slider
+        function initComparisonSlider() {
+            const container = document.getElementById("comparison-box");
+            const afterLayer = document.getElementById("comparison-after");
+            const divider = document.getElementById("comparison-divider");
+            let isDragging = false;
+            let currentPct = 50;
+
+            function setPosition(pct) {
+                currentPct = Math.max(4, Math.min(96, pct));
+                afterLayer.style.clipPath = `inset(0 0 0 ${currentPct}%)`;
+                divider.style.left = `${currentPct}%`;
+                divider.setAttribute("aria-valuenow", Math.round(currentPct));
+            }
+
+            function handleMove(clientX) {
+                const rect = container.getBoundingClientRect();
+                const pct = ((clientX - rect.left) / rect.width) * 100;
+                setPosition(pct);
+            }
+
+            divider.addEventListener("mousedown", (e) => {
+                e.preventDefault();
+                isDragging = true;
+                divider.classList.add("dragging");
+            });
+
+            window.addEventListener("mouseup", () => {
+                isDragging = false;
+                divider.classList.remove("dragging");
+            });
+
+            window.addEventListener("mousemove", (e) => {
+                if (!isDragging) return;
+                handleMove(e.clientX);
+            });
+
+            // Touch Support
+            divider.addEventListener("touchstart", () => {
+                isDragging = true;
+                divider.classList.add("dragging");
+            }, { passive: true });
+
+            window.addEventListener("touchend", () => {
+                isDragging = false;
+                divider.classList.remove("dragging");
+            });
+
+            window.addEventListener("touchmove", (e) => {
+                if (!isDragging || !e.touches[0]) return;
+                handleMove(e.touches[0].clientX);
+            }, { passive: true });
+
+            // Click anywhere on box to jump smoothly
+            container.addEventListener("click", (e) => {
+                handleMove(e.clientX);
+            });
+
+            // Keyboard accessibility
+            divider.addEventListener("keydown", (e) => {
+                if (e.key === "ArrowLeft") setPosition(currentPct - 5);
+                if (e.key === "ArrowRight") setPosition(currentPct + 5);
+            });
+        }
+
+        // 5. Interactive Ecological Impact Simulator
+        function initImpactSimulator() {
+            const treeSlider = document.getElementById("tree-slider");
+            const yearSlider = document.getElementById("year-slider");
+
+            function recalculate() {
+                const trees = parseInt(treeSlider.value, 10);
+                const years = parseInt(yearSlider.value, 10);
+
+                document.getElementById("tree-count-display").textContent = `${trees.toLocaleString()} Trees`;
+                document.getElementById("year-count-display").textContent = `${years} ${years === 1 ? "Year" : "Years"}`;
+
+                const co2Kg = Math.round(trees * 21.77 * years);
+                const o2Kg = Math.round(trees * 118 * years);
+                const carsOffset = ((trees * 21.77) / 4600).toFixed(1);
+                const hectares = (trees / 1000).toFixed(2);
+
+                document.getElementById("sim-co2").textContent = `${co2Kg.toLocaleString()} kg`;
+                document.getElementById("sim-o2").textContent = `${o2Kg.toLocaleString()} kg`;
+                document.getElementById("sim-cars").textContent = `${carsOffset} Cars/yr`;
+                document.getElementById("sim-area").textContent = `${hectares} ha`;
+            }
+
+            treeSlider.addEventListener("input", recalculate);
+            yearSlider.addEventListener("input", recalculate);
+            recalculate();
+        }
+
+        function pledgeSimulatedTrees() {
+            const trees = document.getElementById("tree-slider").value;
+            const years = document.getElementById("year-slider").value;
+            const co2 = document.getElementById("sim-co2").textContent;
+            openActionModal("plant", {
+                subject: `Tree Planting Pledge: ${trees} Native Trees (${co2} CO₂ Impact)`,
+                message: `Hello Green Azerbaijan Team,\n\nI would like to pledge support for planting ${trees} native trees across Azerbaijan (projected ${years}-year sequestration of ${co2}). Please share upcoming planting event locations and volunteer details.`
+            });
+        }
+
+        // 6. Regional Case Study Gallery Lightbox
+        const galleryData = [
+            {
+                tag: "Gabala & Ismayilli • Greater Caucasus",
+                title: "Greater Caucasus Forest Preservation",
+                img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85",
+                desc: "Buffer zones bordering Shahdag National Park have undergone intensive native reforestation and anti-erosion watershed restoration. Wildlife corridors now safely connect alpine meadows with broadleaf oak and beech forests.",
+                stat1: "+25% Protected Cover",
+                stat2: "Caucasian Oak & Beech",
+                stat3: "Active Stewardship"
+            },
+            {
+                tag: "Absheron Peninsula • Baku",
+                title: "Baku Green Corridor & Windbreaks",
+                img: "https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=1000&q=85",
+                desc: "Engineered to counter Caspian Khazri winds and summer heat islands, the 12 km Baku Green Corridor links Seaside Boulevard, White City parks, and newly remediated peripheral green belts irrigated with treated greywater.",
+                stat1: "12 km Green Belt",
+                stat2: "Eldar Pine & Olive",
+                stat3: "92% Survival Rate"
+            },
+            {
+                tag: "Lankaran & Astara • Southern Zone",
+                title: "Hirkan Biosphere & Sustainable Agro-Forests",
+                img: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=85",
+                desc: "Surrounding the UNESCO-listed Hirkan Forests, over 350 local farms have transitioned to organic shade-grown tea, citrus, and subtropical agro-forestry—protecting ancient Tertiary-era relict flora while boosting rural incomes.",
+                stat1: "350+ Eco-Farms",
+                stat2: "Ironwood & Chestnut",
+                stat3: "UNESCO Buffer Zone"
+            }
+        ];
+
+        let selectedGalleryIndex = 0;
+
+        function openGalleryModal(index) {
+            selectedGalleryIndex = index;
+            const item = galleryData[index];
+            document.getElementById("gal-modal-img").src = item.img;
+            document.getElementById("gal-modal-tag").textContent = item.tag;
+            document.getElementById("gal-modal-title").textContent = item.title;
+            document.getElementById("gal-modal-desc").textContent = item.desc;
+            document.getElementById("gal-modal-stat1").textContent = item.stat1;
+            document.getElementById("gal-modal-stat2").textContent = item.stat2;
+            document.getElementById("gal-modal-stat3").textContent = item.stat3;
+
+            const modal = document.getElementById("gallery-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            lucide.createIcons();
+        }
+
+        function closeGalleryModal() {
+            const modal = document.getElementById("gallery-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function inquireRegionFromGallery() {
+            const item = galleryData[selectedGalleryIndex];
+            closeGalleryModal();
+            openActionModal("plant", {
+                subject: `Regional Volunteer Inquiry: ${item.title}`,
+                message: `Hello Green Azerbaijan Initiative,\n\nI reviewed the case study for "${item.title}" (${item.tag}) and would like to get involved in upcoming conservation or planting activities in this region.`
+            });
+        }
+
+        // 7. Action & Gmail Dispatch Modal Logic
+        function openActionModal(mode, prefill = {}) {
+            const modal = document.getElementById("action-modal");
+            const titleEl = document.getElementById("modal-title");
+            const modeInput = document.getElementById("modal-mode");
+            const subjectInput = document.getElementById("form-subject");
+            const messageInput = document.getElementById("form-message");
+            const plantGroup = document.getElementById("field-plant-group");
+            const photoGroup = document.getElementById("field-photo-group");
+
+            modeInput.value = mode;
+            plantGroup.classList.add("hidden");
+            photoGroup.classList.add("hidden");
+
+            if (mode === "plant") {
+                titleEl.textContent = "Join a Tree-Planting Event";
+                plantGroup.classList.remove("hidden");
+                subjectInput.value = prefill.subject || "Volunteer Registration: Green Azerbaijan Tree Planting";
+                messageInput.value = prefill.message || "Hello Green Azerbaijan Team,\n\nI would like to participate in an upcoming tree-planting event. Please let me know the schedule, meeting location, and how we can prepare.";
+            } else if (mode === "photo") {
+                titleEl.textContent = "Submit Ecological Photo Evidence";
+                photoGroup.classList.remove("hidden");
+                subjectInput.value = prefill.subject || "Photo Evidence Submission — Green Azerbaijan Archive";
+                messageInput.value = prefill.message || "Hello Green Azerbaijan Team,\n\nI am submitting environmental photo evidence from my area (I will attach the image file directly to this Gmail message).\n\nLocation / Landmark:\nObservation Date:\nNotes:";
+            } else if (mode === "educate") {
+                titleEl.textContent = "Request Educational Presentation Kit";
+                subjectInput.value = prefill.subject || "Request for Green Azerbaijan Educational & School Kit";
+                messageInput.value = prefill.message || "Hello Green Azerbaijan Team,\n\nI would like to request the full educational presentation slides and workshop guide to share environmental data with students and my community.";
+            } else {
+                titleEl.textContent = "Send Gmail to Green Azerbaijan";
+                subjectInput.value = prefill.subject || "Inquiry — Green Azerbaijan Initiative";
+                messageInput.value = prefill.message || "Hello Green Azerbaijan Team,\n\nI would like to connect regarding your ecological initiatives in Azerbaijan.";
+            }
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            lucide.createIcons();
+        }
+
+        function closeActionModal() {
+            const modal = document.getElementById("action-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function buildFormattedEmail() {
+            const mode = document.getElementById("modal-mode").value;
+            const name = document.getElementById("form-name").value.trim() || "Supporter";
+            const city = document.getElementById("form-city").value;
+            const subject = document.getElementById("form-subject").value.trim();
+            const rawMessage = document.getElementById("form-message").value.trim();
+
+            let extraDetails = `\n\n--- Participant Details ---\nName: ${name}\nRegion/City: ${city}`;
+
+            if (mode === "plant") {
+                const count = document.getElementById("form-participants").value || "1";
+                const date = document.getElementById("form-date").value || "Flexible weekend";
+                extraDetails += `\nParticipants: ${count}\nPreferred Date: ${date}`;
+            }
+
+            if (mode === "photo") {
+                const fileInput = document.getElementById("form-photo-input");
+                const fileName = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "To be attached in Gmail";
+                extraDetails += `\nReferenced Photo File: ${fileName}`;
+            }
+
+            const fullBody = `${rawMessage}${extraDetails}\n\nSent via Green Azerbaijan Initiative Web Portal`;
+            return { subject, body: fullBody };
+        }
+
+        function openGmailCompose(subject, body) {
+            const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(TARGET_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.open(gmailUrl, "_blank", "noopener,noreferrer");
+        }
+
+        function sendViaDefaultMailApp() {
+            const { subject, body } = buildFormattedEmail();
+            window.location.href = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            closeActionModal();
+            showToast(`Opening default mail client for ${TARGET_EMAIL}...`);
+        }
+
+        function initForms() {
+            // Photo Preview Handler
+            const photoInput = document.getElementById("form-photo-input");
+            photoInput.addEventListener("change", (e) => {
+                const file = e.target.files[0];
+                const wrapper = document.getElementById("photo-preview-wrapper");
+                const img = document.getElementById("photo-preview-img");
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        img.src = ev.target.result;
+                        wrapper.classList.remove("hidden");
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    wrapper.classList.add("hidden");
+                }
+            });
+
+            // Main Modal Gmail Form Submit
+            document.getElementById("gmail-action-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const { subject, body } = buildFormattedEmail();
+                openGmailCompose(subject, body);
+                closeActionModal();
+                showToast(`Gmail compose opened for ${TARGET_EMAIL}!`);
+            });
+
+            // Newsletter Form Submit
+            document.getElementById("newsletter-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const subscriberEmail = document.getElementById("newsletter-email").value.trim();
+                if (!subscriberEmail) return;
+
+                const subject = "Newsletter Subscription: Green Azerbaijan Monthly Updates";
+                const body = `Hello Green Azerbaijan Team,\n\nPlease subscribe my email address (${subscriberEmail}) to monthly ecological progress updates, scientific evidence reports, and volunteer planting announcements.\n\nThank you!`;
+
+                openGmailCompose(subject, body);
+
+                const feedback = document.getElementById("newsletter-feedback");
+                feedback.textContent = `Gmail compose window launched to register ${subscriberEmail} with ${TARGET_EMAIL}.`;
+                feedback.classList.remove("hidden");
+                showToast("Opening Gmail to confirm subscription...");
+                e.target.reset();
+            });
+        }
+
+        // 8. Downloadable Evidence Fact Sheet Generator
+        function downloadEvidenceReport() {
+            const reportContent = `====================================================================
+GREEN AZERBAIJAN INITIATIVE — SCIENTIFIC EVIDENCE & PROGRESS BRIEF
+====================================================================
+Contact & Coordination Desk: ${TARGET_EMAIL}
+Date: 2026 National Ecological Review
+
+1. EXECUTIVE SUMMARY
+Azerbaijan is accelerating ecological modernization through urban greening,
+industrial soil remediation, smart agricultural irrigation, and native
+reforestation across the Greater Caucasus, Absheron, Aran, and Karabakh.
+
+2. KEY VERIFIED METRICS
+- Native Trees Planted (2020-2026): 4,200,000+
+- Forest & Canopy Growth Since 2010: +12.5%
+- Annual Carbon Sequestration: 2.3 Million Tons CO2/year
+- Urban & Regional Green Zones Created: 850+
+- Baku Metro PM2.5 Air Quality Improvement: -21% since 2015
+- Agricultural Water Loss Reduction: -28% via drip & lined irrigation
+
+3. PROVEN BOTANICAL & ENGINEERING SOLUTIONS
+- Endemic Species Selection: Eldar pine, Caucasian oak, olive, and
+  pomegranate achieving a 92% sapling survival rate.
+- Greywater & IoT Drip Irrigation: Saving 1.2M m3 of freshwater annually.
+- Urban Soil Remediation: 220+ hectares of legacy industrial land in Baku
+  converted into vibrant public green corridors.
+
+4. GET INVOLVED
+To join weekend planting drives, submit geotagged field photos, or organize
+a school presentation, email our team at: ${TARGET_EMAIL}
+====================================================================`;
+
+            const blob = new Blob([reportContent], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Green_Azerbaijan_Evidence_Brief_2026.txt";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast("Downloaded Green_Azerbaijan_Evidence_Brief_2026.txt!");
+        }
+
+        // 9. Copy Email Helper & Toast
+        function copyCoordinatorEmail() {
+            const tempInput = document.createElement("input");
+            tempInput.value = TARGET_EMAIL;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast(`Copied ${TARGET_EMAIL} to clipboard!`);
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            const toastMsg = document.getElementById("toast-message");
+            toastMsg.textContent = msg;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 4200);
+        }
+
+        // Close modals on Escape key or backdrop click
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeActionModal();
+                closeGalleryModal();
+            }
+        });
+        document.getElementById("action-modal").addEventListener("click", (e) => {
+            if (e.target.id === "action-modal") closeActionModal();
+        });
+        document.getElementById("gallery-modal").addEventListener("click", (e) => {
+            if (e.target.id === "gallery-modal") closeGalleryModal();
+        });
+    </script>
 </body>
 </html>
